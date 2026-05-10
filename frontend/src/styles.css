@@ -1,0 +1,21 @@
+/* GLOBAL RESET - TACTICAL ALPHA */
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  height: 100vh;
+  background: #000;
+  overflow: hidden;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Ensure Angular Root is Full Screen */
+app-root {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

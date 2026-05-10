@@ -1,0 +1,500 @@
+<div class="elite-shell">
+  <!-- MASTER SIDEBAR -->
+  <nav class="master-nav glass">
+    <div class="nav-brand-area"><div class="brand-leaf" (click)="goHome()">🍃</div></div>
+    
+    <div class="nav-stack top">
+      <div class="nav-item" [class.active]="view === 'explorer'" (click)="view = 'explorer'" title="Database Engine">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2.5"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+        <div class="active-pill"></div>
+      </div>
+      <div class="nav-item" [class.active]="view === 'bots'" (click)="setViewToBots()" title="Bot Studio">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path></svg>
+        <div class="active-pill"></div>
+      </div>
+      <div class="nav-item admin-item" *ngIf="isAdmin" [class.active]="view === 'admin'" (click)="setViewToAdmin()" title="Admin Sector">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+        <div class="active-pill"></div>
+      </div>
+    </div>
+
+    <div class="nav-stack bottom">
+      <!-- SIDEBAR AVATAR -->
+      <div class="nav-item" [class.active]="view === 'profile'" (click)="view = 'profile'" title="Identity Core">
+        <div class="mini-pp-container" *ngIf="profilePic">
+           <img *ngIf="!profilePic.includes('data:video')" [src]="profilePic" class="mini-pp">
+           <video *ngIf="profilePic.includes('data:video')" [src]="profilePic" autoplay loop muted class="mini-pp"></video>
+        </div>
+        <svg *ngIf="!profilePic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        <div class="active-pill"></div>
+      </div>
+      <div class="nav-item logout-trigger" (click)="logout()" title="Logout">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+      </div>
+    </div>
+  </nav>
+
+  <aside class="drawer glass" *ngIf="view === 'explorer'">
+    <header class="d-header">DATABASE_ENGINE <button (click)="loadDatabases()">⟳</button></header>
+    <div class="d-list scrollable">
+      <div class="db-node-group" *ngFor="let db of databases">
+        <div class="db-node" (click)="toggleDb(db.name)" [class.active]="selectedDb === db.name">
+          <span class="chevron" [class.open]="expandedDbs.has(db.name)">›</span> {{ db.name }}
+        </div>
+        <div class="coll-stack" *ngIf="expandedDbs.has(db.name)">
+          <div class="coll-node staggered" *ngFor="let coll of collections[db.name]" (click)="selectCollection(db.name, coll.name)" [class.active]="selectedColl === coll.name">:: {{ coll.name }}</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN STAGE -->
+  <main class="stage">
+    <header class="top-bar glass">
+      <div class="breadcrumb-stack">
+        <div class="breadcrumb">WORKSTATION_ALPHA <span class="sep">/</span> <span class="loc">{{ getViewTitle() }}</span></div>
+        <div class="web-info">Atlas Studio v1.0 // Elite MongoDB Management & Bot Studio Platform</div>
+      </div>
+      <div class="session-badge glass">{{ isAdmin ? 'LEAD_ARCHITECT' : 'LIVE_SESSION' }}</div>
+    </header>
+
+    <div class="viewport scrollable content-fade">
+      <!-- CORE VIEW -->
+      <div class="canvas-explorer slideUp" *ngIf="view === 'explorer'" style="width: 100%;">
+        <header class="view-header" *ngIf="selectedColl" style="width: 100%;">
+          <h1>{{ selectedColl.toUpperCase() }}</h1>
+          <button class="btn-accent" (click)="openAddModal()">+ ENTRY</button>
+        </header>
+        <div class="welcome-container core-empty glass lift" *ngIf="!selectedColl" style="width: 100%; max-width: none;">
+          <div class="status-ribbon"><span>SYSTEM_INITIALIZED</span></div>
+          <h1 class="hero-title">DATABASE_ENGINE</h1>
+          <p class="hero-tagline">SELECT A DATA COLLECTION FROM THE INVENTORY TO BEGIN SYSTEM-WIDE ORCHESTRATION</p>
+          <div class="tactical-meta">
+            <div class="meta-row"><span>UPLINK_STATUS</span><span class="v">STABLE</span></div>
+            <div class="meta-row"><span>PROTOCOL</span><span class="v">MONGODB+SRV</span></div>
+            <div class="meta-row"><span>SECURITY</span><span class="v">AES_256_ACTIVE</span></div>
+          </div>
+          <div class="hero-credits glass accent-glow">ARCHITECT: {{ userEmail.toUpperCase() }}</div>
+        </div>
+        <div class="document-grid" *ngIf="selectedColl" style="width: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(450px, 1fr)); gap: 1rem;">
+          <div class="doc-card glass slideUp" *ngFor="let doc of documents" style="width: 100%;">
+            <header class="doc-header">
+              <span class="doc-id">HEX_ID: {{ doc._id }}</span>
+              <div class="doc-actions">
+                <ng-container *ngIf="editingDocId !== doc._id">
+                  <button class="btn-mini" (click)="editDoc(doc)">EDIT</button>
+                  <button class="btn-mini drop" (click)="deleteDoc(doc._id)">DROP</button>
+                </ng-container>
+                <ng-container *ngIf="editingDocId === doc._id">
+                  <button class="btn-mini" (click)="saveDoc()" style="color: #00dc82; border-color: rgba(0,220,130,0.3);">COMMIT</button>
+                  <button class="btn-mini" (click)="editingDocId = null">ABORT</button>
+                </ng-container>
+              </div>
+            </header>
+            <div class="doc-body">
+              <pre *ngIf="editingDocId !== doc._id"><code>{{ doc | json }}</code></pre>
+              <textarea *ngIf="editingDocId === doc._id" [(ngModel)]="docJson" class="inline-editor" spellcheck="false"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOT VIEW -->
+      <div class="canvas-bots slideUp" *ngIf="view === 'bots'" style="width: 100%;">
+        <div class="bot-inventory" *ngIf="!selectedBot" style="width: 100%;">
+          <header class="view-header">
+            <h2>Bot Studio</h2>
+            <button class="btn-accent" 
+                    [class.btn-pressed]="clickedBtnId === 'prov-bot'"
+                    (click)="handleBtnInteraction('prov-bot', openBotModal.bind(this))"
+                    [disabled]="btnLoadingId === 'prov-bot'">
+              <span *ngIf="btnLoadingId !== 'prov-bot'">+ PROVISION</span>
+              <div *ngIf="btnLoadingId === 'prov-bot'" class="btn-loader"></div>
+            </button>
+          </header>
+          <div class="bot-grid" style="width: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.5rem;">
+            <div class="bot-card glass lift" *ngFor="let bot of bots" (click)="selectBot(bot)">
+              <div class="bot-status-strip">
+                <span class="s-tag" [class.active]="bot.status === 'active'">{{ bot.status.toUpperCase() }}</span>
+                <span class="s-tag">{{ bot.platform.toUpperCase() }}</span>
+              </div>
+              <h3>{{ bot.name }}</h3>
+              <div class="bot-metrics">
+                <div><span class="m-label">THROUGHPUT:</span> <span class="m-val">{{ bot.metrics.messages_sent }}TX</span></div>
+              </div>
+              <div class="bot-link">ESTABLISH_UPLINK ›</div>
+            </div>
+          </div>
+          <div *ngIf="bots.length === 0" style="padding: 4rem; text-align: center; color: #333;">NO_NODES_DETECTED</div>
+        </div>
+
+        <!-- BOT CONSOLE -->
+        <div class="bot-console slideUp" *ngIf="selectedBot" style="width: 100%;">
+           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+             <button class="btn-ghost" (click)="selectedBot = null" style="display: flex; align-items: center; gap: 0.5rem;">
+               <span>⇠</span> TERMINATE_SESSION
+             </button>
+             
+             <!-- CONSOLE TABS -->
+             <div class="tabs" style="margin-bottom: 0; padding: 0.2rem; background: rgba(0,0,0,0.4);">
+               <button [class.active]="botSubView === 'terminal'" (click)="botSubView = 'terminal'">TERMINAL</button>
+               <button [class.active]="botSubView === 'broadcast'" (click)="botSubView = 'broadcast'">BROADCAST</button>
+               <button [class.active]="botSubView === 'metrics'" (click)="botSubView = 'metrics'">SYSTEM</button>
+               <button [class.active]="botSubView === 'config'" (click)="botSubView = 'config'">CONFIG</button>
+               <button [class.active]="botSubView === 'sessions'" (click)="botSubView = 'sessions'">SESSIONS</button>
+             </div>
+
+             <!-- SYSTEM CONTROLS -->
+             <div style="display: flex; gap: 0.5rem;">
+               <button class="btn-mini btn-start" *ngIf="selectedBot.status !== 'active'"
+                       [class.btn-pressed]="clickedBtnId === 'start-node'"
+                       (click)="handleBtnInteraction('start-node', toggleBotStatus.bind(this, true))"
+                       [disabled]="btnLoadingId === 'start-node'">
+                  <span *ngIf="btnLoadingId !== 'start-node'">START</span>
+                  <div *ngIf="btnLoadingId === 'start-node'" class="btn-loader"></div>
+               </button>
+
+               <button class="btn-mini btn-stop" *ngIf="selectedBot.status === 'active'"
+                       [class.btn-pressed]="clickedBtnId === 'stop-node'"
+                       (click)="handleBtnInteraction('stop-node', toggleBotStatus.bind(this, false))"
+                       [disabled]="btnLoadingId === 'stop-node'">
+                  <span *ngIf="btnLoadingId !== 'stop-node'">STOP</span>
+                  <div *ngIf="btnLoadingId === 'stop-node'" class="btn-loader"></div>
+               </button>
+
+               <button class="btn-mini btn-restart"
+                       [class.btn-pressed]="clickedBtnId === 'restart-node'"
+                       (click)="handleBtnInteraction('restart-node', restartBot.bind(this))"
+                       [disabled]="btnLoadingId === 'restart-node'">
+                  <span *ngIf="btnLoadingId !== 'restart-node'">RESTART</span>
+                  <div *ngIf="btnLoadingId === 'restart-node'" class="btn-loader"></div>
+               </button>
+
+               <button class="btn-mini drop" (click)="deleteDoc(selectedBot._id!)">PURGE</button>
+             </div>
+           </div>
+
+           <div style="display: grid; grid-template-columns: 1fr 300px; gap: 1rem; width: 100%;">
+              <!-- CENTER STAGE (DYNAMIC BY TAB) -->
+              <div class="terminal-shell glass" style="width: 100%; height: 450px; position: relative;">
+                <div class="scanlines"></div>
+
+                <!-- TERMINAL VIEW -->
+                <div class="t-body scrollable" *ngIf="botSubView === 'terminal'">
+                  <div class="t-row slideUp" *ngFor="let log of terminalLogs" [class]="log.type">
+                    <span style="color: #222;">[{{ log.time }}]</span> {{ log.message }}
+                  </div>
+                </div>
+
+                <!-- BROADCAST VIEW -->
+                <div class="broadcast-hub" *ngIf="botSubView === 'broadcast'" style="padding: 2rem; height: 100%; display: flex; flex-direction: column;">
+                   <div style="font-size: 10px; color: #ff4d4d; font-weight: 800; letter-spacing: 0.2em; margin-bottom: 2rem;">NEURAL_TRANSMISSION_CENTER</div>
+                   
+                   <div class="field" style="margin-bottom: 1.5rem;">
+                     <label>TARGET_UPLINK</label>
+                     <select [(ngModel)]="broadcastTarget" style="background: rgba(255,77,77,0.05); border-color: rgba(255,77,77,0.2);">
+                        <option value="all">GLOBAL_BROADCAST (ALL)</option>
+                        <option value="groups">GROUPS_ONLY</option>
+                        <option value="private">PRIVATE_USERS_ONLY</option>
+                     </select>
+                   </div>
+
+                   <div class="field" style="flex: 1; display: flex; flex-direction: column;">
+                     <label>ENCRYPTED_MESSAGE</label>
+                     <textarea [(ngModel)]="broadcastMessage" placeholder="Initialize transmission data..." style="flex: 1; background: #000; border: 1px dashed #333;"></textarea>
+                   </div>
+
+                   <div *ngIf="isBroadcasting" style="margin-top: 1.5rem;">
+                      <div style="display: flex; justify-content: space-between; font-size: 8px; color: #ff4d4d; margin-bottom: 0.5rem;">
+                        <span>TRANSMITTING...</span><span>{{ broadcastProgress }}%</span>
+                      </div>
+                      <div style="width: 100%; height: 4px; background: #111; border-radius: 10px; overflow: hidden;">
+                        <div [style.width.%]="broadcastProgress" style="height: 100%; background: #ff4d4d; box-shadow: 0 0 15px #ff4d4d;"></div>
+                      </div>
+                   </div>
+
+                   <button class="btn-accent" (click)="startBroadcast()" [disabled]="isBroadcasting || !broadcastMessage"
+                           style="margin-top: 1.5rem; background: linear-gradient(145deg, #ff4d4d, #b30000); color: #fff;">
+                      EXECUTE_TRANSMISSION
+                   </button>
+                </div>
+
+                <!-- METRICS VIEW (SYSTEM) -->
+                <div class="metrics-hud" *ngIf="botSubView === 'metrics'" style="padding: 2rem; height: 100%;">
+                   <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                      <div class="hud-box glass" style="padding: 1.5rem; text-align: center;">
+                         <div style="font-size: 8px; color: #444; margin-bottom: 0.5rem;">LATENCY_PING</div>
+                         <div style="font-size: 2.5rem; font-weight: 800; color: #00dc82;">{{ latency }}<span style="font-size: 10px;">MS</span></div>
+                         <div style="height: 40px; display: flex; align-items: flex-end; gap: 2px; justify-content: center; margin-top: 1rem;">
+                            <div *ngFor="let p of latencyHistory" [style.height.px]="p" style="width: 4px; background: #00dc82; opacity: 0.3;"></div>
+                         </div>
+                      </div>
+                      <div class="hud-box glass" style="padding: 1.5rem; text-align: center;">
+                         <div style="font-size: 8px; color: #444; margin-bottom: 0.5rem;">MEMORY_LOAD</div>
+                         <div style="font-size: 2.5rem; font-weight: 800; color: #00dc82;">{{ memoryUsage }}<span style="font-size: 10px;">MB</span></div>
+                         <div style="width: 100%; height: 8px; background: #111; border-radius: 10px; margin-top: 1.5rem; overflow: hidden;">
+                            <div [style.width.%]="(memoryUsage / 256) * 100" style="height: 100%; background: #00dc82; box-shadow: 0 0 10px #00dc82;"></div>
+                         </div>
+                      </div>
+                   </div>
+                   <div class="hud-box glass" style="margin-top: 2rem; padding: 2rem; display: flex; justify-content: space-between; align-items: center;">
+                      <div style="text-align: left;">
+                         <div style="font-size: 8px; color: #444; margin-bottom: 0.5rem;">HEALTH_INDEX</div>
+                         <div style="font-size: 1.5rem; font-weight: 800;">STABILITY: <span style="color: #00dc82;">{{ healthScore }}%</span></div>
+                      </div>
+                      <div class="success-icon" style="font-size: 2.5rem; animation: pulse 2s infinite;">🛡️</div>
+                   </div>
+                </div>
+
+                <!-- MACRO PANEL -->
+                <div class="macro-panel" *ngIf="botSubView === 'terminal'" style="padding: 0.5rem 1.5rem; display: flex; gap: 0.5rem; background: rgba(0,0,0,0.3); border-top: 1px solid #111;">
+                   <button class="btn-mini" (click)="runMacro('/status')" style="font-size: 7px; padding: 0.3rem 0.6rem;">[STATUS]</button>
+                   <button class="btn-mini" (click)="runMacro('/info')" style="font-size: 7px; padding: 0.3rem 0.6rem;">[INFO]</button>
+                   <button class="btn-mini" (click)="runMacro('/clear')" style="font-size: 7px; padding: 0.3rem 0.6rem;">[CLEAN_CACHE]</button>
+                   <button class="btn-mini" (click)="runMacro('/update')" style="font-size: 7px; padding: 0.3rem 0.6rem;">[SYNC_SC]</button>
+                </div>
+
+                <div class="t-footer" *ngIf="botSubView === 'terminal'">
+                  <span class="accent-glow" [style.color]="terminalLoading ? '#444' : null">$</span>
+                  <input [(ngModel)]="commandInput" (keyup.enter)="sendCommand()" 
+                         [placeholder]="terminalLoading ? 'TRANSMITTING...' : 'Send Protocol...'" 
+                         [disabled]="terminalLoading"
+                         spellcheck="false" style="width: 100%;">
+                </div>
+              </div>
+
+              <!-- MODULES & INFO (PERMANENT SIDEBAR) -->
+              <div class="glass" style="padding: 1.5rem; border-radius: 20px;">
+                <h3 style="color: #00dc82; font-size: 10px; margin-bottom: 1.5rem; letter-spacing: 0.1em;">ACTIVE_MODULES</h3>
+                <div class="module-list" style="display: flex; flex-direction: column; gap: 0.8rem;">
+                  <div *ngFor="let mod of selectedBot.modules" class="mod-item" 
+                       style="display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.02); padding: 0.8rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+                    <span style="font-size: 10px; font-weight: 800;">{{ mod.name.toUpperCase() }}</span>
+                    <label class="switch">
+                      <input type="checkbox" [checked]="mod.enabled" (change)="toggleModule(mod)">
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="tactical-meta" style="margin-top: 2rem; border-top: 1px solid #111; padding-top: 1.5rem;">
+                   <div class="meta-row"><span>PLATFORM</span><span class="v">{{ selectedBot.platform }}</span></div>
+                   <div class="meta-row"><span>TX_COUNT</span><span class="v">{{ selectedBot.metrics.messages_sent }}</span></div>
+                   <div class="meta-row"><span>ERR_LOG</span><span class="v" [style.color]="selectedBot.metrics.errors > 0 ? '#ff4d4d' : null">{{ selectedBot.metrics.errors }}</span></div>
+                </div>
+              </div>
+           </div>
+        </div>
+      </div>
+
+      <!-- PROFILE VIEW -->
+      <div class="canvas-profile slideUp" *ngIf="view === 'profile'" style="width: 100%;">
+        <div style="display: flex; gap: 1.5rem; justify-content: center; align-items: flex-start; width: 100%;">
+          <div class="profile-card glass welcome-container" style="width: 100%; max-width: 500px; padding: 2.5rem; margin: 0;">
+            <div class="profile-avatar-large shadow-glow" (click)="fileInput.click()">
+              <img *ngIf="newProfilePic && !newProfilePic.includes('data:video')" [src]="newProfilePic" class="pp-img">
+              <video *ngIf="newProfilePic && newProfilePic.includes('data:video')" [src]="newProfilePic" autoplay loop muted class="pp-img"></video>
+              <span *ngIf="!newProfilePic">{{ userName.substring(0,1) }}</span>
+              <input type="file" #fileInput (change)="onFileSelected($event)" accept="image/*,video/*" style="display: none;">
+            </div>
+            <div *ngIf="uploading" class="dot-pulse" style="margin-top: 1rem; color: #00dc82; font-weight: 800; font-size: 10px;">UPLINKING...</div>
+            <h2 style="margin-top: 1rem;">Identity Core</h2>
+            <div class="p-form tact-form">
+              <div class="field"><label>DISPLAY_NAME</label><input type="text" [(ngModel)]="newDisplayName" placeholder="Identify yourself..."></div>
+              <button class="btn-accent" (click)="updateName()" style="width: 100%; margin-top: 1rem;" [disabled]="uploading">COMMIT_SYNC</button>
+            </div>
+          </div>
+          <div class="profile-card glass welcome-container" style="width: 100%; max-width: 500px; padding: 2.5rem; margin: 0;">
+            <div style="font-size: 2rem; margin-bottom: 1rem;">🛰️</div>
+            <h2>Cluster Config</h2>
+            <div class="p-form tact-form">
+              <div class="field"><label>CONNECTION_URI</label><textarea [(ngModel)]="uri" placeholder="mongodb+srv://..." style="height: 100px; font-size: 10px;"></textarea></div>
+              <button class="btn-accent btn-sync" (click)="saveClusterConfig()" style="width: 100%;">SYNC_CLUSTER</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 1.5rem; justify-content: center; align-items: flex-start; width: 100%; margin-top: 1.5rem;">
+          <div class="profile-card glass welcome-container" style="width: 100%; max-width: 500px; padding: 2.5rem; margin: 0;">
+            <div style="font-size: 2rem; margin-bottom: 1rem;">🔒</div>
+            <h2>Security Sector</h2>
+            <div class="p-form tact-form">
+              <div class="field">
+                <label>CURRENT_PASSWORD</label>
+                <input type="password" [(ngModel)]="oldPassword" placeholder="••••••••">
+              </div>
+              <div class="field">
+                <label>NEW_PASSWORD (MIN 8)</label>
+                <input type="password" [(ngModel)]="newPassword" placeholder="••••••••">
+              </div>
+              <button class="btn-accent" 
+                      [class.btn-pressed]="clickedBtnId === 'upd-pass'"
+                      (click)="handleBtnInteraction('upd-pass', updatePassword.bind(this))" 
+                      style="width: 100%; margin-top: 0.5rem;" 
+                      [disabled]="!oldPassword || newPassword.length < 8 || btnLoadingId === 'upd-pass'">
+                <span *ngIf="btnLoadingId !== 'upd-pass'">UPDATE_PASSWORD</span>
+                <div *ngIf="btnLoadingId === 'upd-pass'" class="btn-loader"></div>
+              </button>
+              
+              <div class="divider" style="margin: 1.5rem 0;"><span>2FA</span></div>
+              
+              <div style="display: flex; align-items: center; justify-content: space-between; background: rgba(0,0,0,0.2); padding: 1rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+                <div style="text-align: left;">
+                  <div style="font-size: 11px; font-weight: 800; color: #fff;">TWO-FACTOR AUTH</div>
+                  <div style="font-size: 9px; color: #444;">SECURE LOGIN VIA EMAIL OTP</div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" [checked]="twoFactorEnabled" (change)="toggle2FA()">
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADMIN VIEW -->
+      <div class="canvas-admin slideUp" *ngIf="view === 'admin'" style="width: 100%;">
+        <header class="view-header"><h2>Admin Sector</h2><button class="btn-accent" (click)="loadAdminData()">⟳ REFRESH_SYSTEM</button></header>
+        
+        <div class="admin-grid" style="display: grid; grid-template-columns: 1fr; gap: 1.5rem; width: 100%;">
+          <div class="glass lift" style="padding: 1.5rem; border-radius: 24px;">
+            <h3 style="margin-bottom: 1rem; color: #00dc82; font-size: 12px;">USER_REGISTRY</h3>
+            <div class="scrollable" style="max-height: 500px; overflow-y: auto;">
+              <table style="width: 100%; border-collapse: collapse; font-family: 'JetBrains Mono'; font-size: 10px; text-align: left;">
+                <thead>
+                  <tr style="color: #444; border-bottom: 1px solid #222;">
+                    <th style="padding: 0.8rem;">IDENTIFIER</th>
+                    <th style="padding: 0.8rem;">LAST_IP</th>
+                    <th style="padding: 0.8rem;">CLUSTER_URI</th>
+                    <th style="padding: 0.8rem;">STATUS</th>
+                    <th style="padding: 0.8rem;">ACTIONS</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let u of adminUsers" style="border-bottom: 1px solid rgba(255,255,255,0.02);">
+                    <td style="padding: 1rem;">
+                      <div style="color: #fff; font-weight: 800;">{{ u.name }}</div>
+                      <div style="color: #444; font-size: 8px;">{{ u.email }}</div>
+                    </td>
+                    <td style="padding: 1rem; color: #888;">
+                      <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        {{ u.lastIp || 'N/A' }}
+                        <button *ngIf="u.lastIp" class="btn-mini" (click)="copyToClipboard(u.lastIp)" style="padding: 0.2rem 0.4rem; font-size: 7px;">COPY</button>
+                      </div>
+                    </td>
+                    <td style="padding: 1rem;">
+                      <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <div style="max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #333;" [title]="u.mongoUri">
+                          {{ u.mongoUri || 'NO_CLUSTER' }}
+                        </div>
+                        <button *ngIf="u.mongoUri" class="btn-mini" (click)="copyToClipboard(u.mongoUri)" style="padding: 0.2rem 0.4rem; font-size: 7px;">COPY</button>
+                      </div>
+                    </td>
+                    <td style="padding: 1rem;">
+                      <span [style.color]="u.isBlacklisted ? '#ff4d4d' : '#00dc82'" style="font-weight: 800;">
+                        {{ u.isBlacklisted ? 'BLACKLISTED' : 'AUTHORIZED' }}
+                      </span>
+                    </td>
+                    <td style="padding: 1rem;">
+                      <div style="display: flex; gap: 0.5rem;">
+                        <button class="btn-mini" [class.drop]="!u.isBlacklisted" (click)="toggleBlacklist(u)">
+                          {{ u.isBlacklisted ? 'WHITELIST' : 'BLACKLIST' }}
+                        </button>
+                        <button class="btn-mini drop" (click)="deleteDoc(u._id)">PURGE</button>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          
+          <div class="glass lift" style="padding: 1.5rem; border-radius: 24px;">
+            <h3 style="margin-bottom: 1rem; color: #00dc82; font-size: 12px;">SYSTEM_LOGS</h3>
+            <div class="terminal-shell glass" style="height: 300px;">
+              <div class="t-body scrollable">
+                <div class="t-row" *ngFor="let log of adminLogs" style="font-size: 9px; opacity: 0.6;">
+                  [{{ log.timestamp | date:'HH:mm:ss' }}] SIGNAL:: {{ log.message }}
+                </div>
+                <div *ngIf="adminLogs.length === 0" style="padding: 2rem; text-align: center; color: #333;">NO_SIGNAL_DETECTED</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="status-footer glass">
+      <div class="f-item">ENCRYPTION: AES-256-GCM</div>
+      <div class="f-item">UPLINK_STABLE // {{ userEmail.toUpperCase() }}</div>
+    </footer>
+  </main>
+
+  <!-- MODALS -->
+  <div class="modal-overlay glass-overlay" *ngIf="showModal || showBotModal || showKeyModal" (click)="closeModals()">
+    <div class="modal glass hud-frame popIn" *ngIf="showModal" (click)="$event.stopPropagation()">
+      <header class="m-header"><h3>DATA_ORCHESTRATOR</h3></header>
+      <div class="m-body"><textarea [(ngModel)]="docJson" spellcheck="false" style="height: 250px; font-family: 'JetBrains Mono'; font-size: 11px;"></textarea></div>
+      <div class="m-footer"><button class="btn-ghost" (click)="showModal = false">ABORT</button><button class="btn-accent" (click)="saveDoc()">COMMIT</button></div>
+    </div>
+    <!-- PROVISION MODAL -->
+    <div class="modal glass hud-frame popIn bot-reg-modal" *ngIf="showBotModal" (click)="$event.stopPropagation()">
+      <header class="m-header"><h3>NODE_PROVISIONER</h3></header>
+      <div class="m-body">
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+          <div class="field"><label>BOT_IDENTIFIER</label><input type="text" [(ngModel)]="tempBot.name" placeholder="e.g. Alpha_Bot"></div>
+          <div class="field"><label>BRIDGE</label><select [(ngModel)]="tempBot.platform"><option value="Telegram">Telegram</option><option value="Discord">Discord</option><option value="WhatsApp">WhatsApp</option><option value="Custom">Custom SC</option></select></div>
+        </div>
+        <div class="field" style="margin-bottom: 1rem;"><label>OBJECTIVE_DESCRIPTION</label><textarea [(ngModel)]="tempBot.description" placeholder="What is this node for?" style="height: 60px;"></textarea></div>
+        
+        <div style="display: flex; align-items: center; justify-content: space-between; background: rgba(0,0,0,0.2); padding: 0.8rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+          <div style="text-align: left;">
+            <div style="font-size: 9px; font-weight: 800; color: #fff;">GLOBAL ACCESS</div>
+            <div style="font-size: 7px; color: #444;">ALLOW OTHERS TO UPLINK TO THIS NODE</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" [(ngModel)]="tempBot.globalAccess">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+      <div class="m-footer"><button class="btn-ghost" (click)="showBotModal = false">ABORT</button><button class="btn-accent" (click)="saveBot()">INITIALIZE</button></div>
+    </div>
+    <!-- KEY MODAL REINSTATED -->
+    <div class="modal glass hud-frame popIn key-modal" *ngIf="showKeyModal" (click)="$event.stopPropagation()">
+      <div class="m-body" style="text-align: center; padding: 2rem;">
+        <div class="success-icon" style="font-size: 3rem; margin-bottom: 1rem; color: #00dc82;">💠</div>
+        <h2 class="accent-glow" style="font-size: 1.5rem; margin-bottom: 0.5rem; letter-spacing: 0.1em;">UPLINK_READY</h2>
+        <p style="color: #666; font-size: 10px; margin-bottom: 2rem;">BOT_TOKEN_&_STATION_URL_GENERATED</p>
+        
+        <label style="font-size: 8px; color: #444; display: block; text-align: left; margin-bottom: 0.4rem;">STATION_URL</label>
+        <div (click)="copyToClipboard(generatedBotUrl)" style="background: rgba(0,0,0,0.5); border: 1px dashed rgba(0,220,130,0.3); padding: 1.2rem; border-radius: 16px; cursor: pointer; margin-bottom: 1.5rem; transition: 0.3s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" onmouseover="this.style.borderColor='#00dc82'" onmouseout="this.style.borderColor='rgba(0,220,130,0.3)'">
+           <code style="color: #00dc82; font-size: 0.9rem; font-family: 'JetBrains Mono';">{{ generatedBotUrl }}</code>
+           <div style="font-size: 7px; color: #333; margin-top: 0.5rem;">CLICK_TO_COPY_TO_STATION</div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+          <div style="text-align: left;">
+            <label style="font-size: 8px; color: #444; margin-bottom: 0.2rem; display: block;">SECRET_KEY</label>
+            <div (click)="copyToClipboard(generatedBotKey)" style="background: #000; padding: 0.8rem; border-radius: 10px; color: #fff; font-size: 10px; font-family: 'JetBrains Mono'; cursor: pointer;">{{ generatedBotKey.substring(0, 15) }}...</div>
+          </div>
+          <div style="text-align: left;">
+            <label style="font-size: 8px; color: #444; margin-bottom: 0.2rem; display: block;">STATUS</label>
+            <div style="background: rgba(0,220,130,0.1); padding: 0.8rem; border-radius: 10px; color: #00dc82; font-size: 10px; font-weight: 800; text-align: center;">ONLINE</div>
+          </div>
+        </div>
+
+        <button class="btn-accent" (click)="showKeyModal = false" style="width: 100%; height: 50px;">INITIALIZE_SYSTEM</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOASTS -->
+  <div class="toast-overlay">
+    <div *ngFor="let t of toasts" class="toast-bubble glass slideUp" [class]="t.type">
+      <div class="t-accent"></div>
+      <span><span class="m-code">SIGNAL::</span>{{ t.message }}</span>
+    </div>
+  </div>
+</div>
