@@ -1,13 +1,17 @@
 {
-    "experimentalServices": {
-        "frontend": {
-            "entrypoint": "frontend",
-            "routePrefix": "/",
-            "framework": "angular"
-        },
-        "backend": {
-            "entrypoint": "backend",
-            "routePrefix": "/_/backend"
-        }
+  "experimentalServices": {
+    "frontend": {
+      "entrypoint": "frontend",
+      "routePrefix": "/",
+      "framework": "angular"
+    },
+    "backend": {
+      "entrypoint": "backend",
+      "routePrefix": "/_/backend"
     }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/_/backend/api/$1" },
+    { "source": "/((?!_/backend).*)", "destination": "/index.html" }
+  ]
 }
