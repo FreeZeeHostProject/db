@@ -4,10 +4,10 @@ import { Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class MongoApiService {
-  // Gunakan domain publik untuk deploy, atau localhost jika di development
+  // Jika localhost gunakan port 3000, jika di Vercel gunakan prefix multi-service
   private base = location.hostname === 'localhost' 
     ? 'http://localhost:3000/api' 
-    : 'https://databse.freezeehost.my.id/api';
+    : '/_/backend/api';
 
   constructor(public http: HttpClient) {}
 
